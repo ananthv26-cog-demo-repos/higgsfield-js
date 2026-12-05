@@ -10,6 +10,7 @@ import {
   CredentialsMissedError,
   BrowserNotSupportedError,
   TimeoutError,
+  toNetworkError,
 } from '../errors';
 import { retryWithBackoff } from '../utils/retry';
 import { V2Response } from './types';
@@ -176,7 +177,7 @@ function initializeClient(config?: V2ClientConfig): {
       if (error.response) {
         throw new APIError(error.message, error.response.status, error.response.data);
       }
-      throw error;
+      throw toNetworkError(error);
     }
   );
 

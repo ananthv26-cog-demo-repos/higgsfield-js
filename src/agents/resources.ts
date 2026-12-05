@@ -8,7 +8,7 @@ import axios, { AxiosError, AxiosInstance } from 'axios';
 
 import { Credentials } from '../auth';
 import { Config } from '../config';
-import { APIError, HiggsfieldError, NotEnoughCreditsError } from '../errors';
+import { APIError, HiggsfieldError, NotEnoughCreditsError, toNetworkError } from '../errors';
 import {
   AgentAccessDeniedError,
   AgentBackendError,
@@ -44,7 +44,7 @@ function mapAgentError(error: AxiosError<{ detail?: string }>): never {
   if (status !== undefined) {
     throw new APIError(error.message, status, error.response?.data);
   }
-  throw error;
+  throw toNetworkError(error);
 }
 
 /** Decide whether the turn that started with `userMessageId` is done. The

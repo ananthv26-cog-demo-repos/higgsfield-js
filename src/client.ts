@@ -1,7 +1,7 @@
 import axios, { AxiosInstance, AxiosError } from 'axios';
 import { Config, ClientConfig } from './config';
 import { fetchCredentials, Credentials } from './auth';
-import { APIError, AuthenticationError, BadInputError, NotEnoughCreditsError, ValidationError } from './errors';
+import { APIError, AuthenticationError, BadInputError, NotEnoughCreditsError, ValidationError, toNetworkError } from './errors';
 import { GenerateParams, UploadResponse, WebhookPayload, SoulStyle, Motion, SoulIdCreateData, SoulIdListResponse } from './types';
 import { JobSet } from './models/JobSet';
 import { SoulId } from './models/SoulId';
@@ -60,7 +60,7 @@ export class HiggsfieldClient {
             error.response.data
           );
         }
-        throw error;
+        throw toNetworkError(error);
       }
     );
   }
