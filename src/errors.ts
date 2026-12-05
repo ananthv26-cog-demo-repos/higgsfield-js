@@ -38,6 +38,33 @@ export class TimeoutError extends HiggsfieldError {
   }
 }
 
+/**
+ * A request that failed without an HTTP response (timeout, DNS failure,
+ * refused or reset connection). Carries only the message and error code so
+ * request config, headers and body (credentials, webhook secret) never leave
+ * the SDK.
+ */
+export class NetworkError extends HiggsfieldError {
+  code?: string;
+
+  constructor(message: string, code?: string) {
+    super(message);
+    this.name = 'NetworkError';
+    this.code = code;
+  }
+}
+
+/** Convert an error that has no HTTP response into a credential-free SDK error. */
+export function toNetworkError(error: unknown): HiggsfieldError {
+  if (error instanceof HiggsfieldError) {
+    return error;
+  }
+  const source = (error ?? {}) as { message?: unknown; code?: unknown };
+  const message = typeof source.message === 'string' && source.message ? source.message : 'Network request failed';
+  const code = typeof source.code === 'string' ? source.code : undefined;
+  return new NetworkError(message, code);
+}
+
 export class NotEnoughCreditsError extends APIError {
   statusCode: number = 403
 

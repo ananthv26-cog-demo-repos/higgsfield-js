@@ -1,4 +1,5 @@
 import { AxiosError } from 'axios';
+import { NetworkError } from '../errors';
 
 export interface RetryConfig {
   maxRetries: number;
@@ -24,12 +25,12 @@ export async function retryWithBackoff<T>(
       }
 
       // Check if error is retryable
-      if (error instanceof AxiosError) {
-        const isRetryable = 
+      if (error instanceof AxiosError || error instanceof NetworkError) {
+        const isRetryable =
           error.code === 'ECONNRESET' ||
           error.code === 'ETIMEDOUT' ||
           error.code === 'ENOTFOUND' ||
-          (error.response && error.response.status >= 500);
+          (error instanceof AxiosError && error.response && error.response.status >= 500);
 
         if (!isRetryable) {
           throw error;
